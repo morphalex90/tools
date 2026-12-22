@@ -1,18 +1,24 @@
 import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios, { errorMessage } from '../lib/axios';
+import { USER_AGENTS } from '../lib/userAgents';
 import '../sass/searchbox.scss'
 
 export default function SearchBox() {
     const navigate = useNavigate();
     const [url, setUrl] = useState('');
     const [optionsOpen, setOptionsOpen] = useState(false);
+    const [userAgent, setUserAgent] = useState('default');
+    const [authUsername, setAuthUsername] = useState('');
+    const [authPassword, setAuthPassword] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [authError, setAuthError] = useState<string | null>(null);
 
     const sendData = (e: FormEvent) => {
         e.preventDefault();
         setError(null);
+        setAuthError(null);
 
         // Explain the problem in words instead of relying on the browser's pattern tooltip (WCAG 3.3.3).
         if (!/^https:\/\/\S+/i.test(url)) {
@@ -20,9 +26,19 @@ export default function SearchBox() {
             return;
         }
 
+        if ((authUsername === '') !== (authPassword === '')) {
+            setOptionsOpen(true);
+            setAuthError('Enter both the username and the password, or leave both empty.');
+            return;
+        }
+
         setIsSubmitting(true);
 
-        axios.post<{ uuid: string }>('/api/v1/tools/scans', { url })
+        axios.post<{ uuid: string }>('/api/v1/tools/scans', {
+            url,
+            user_agent: userAgent,
+            ...(authUsername !== '' ? { auth_username: authUsername, auth_password: authPassword } : {}),
+        })
             .then((response) => navigate('/scan/' + response.data.uuid))
             .catch((err: unknown) => setError(errorMessage(err)))
             .finally(() => setIsSubmitting(false));
@@ -58,7 +74,56 @@ export default function SearchBox() {
                 {error && <p id="url-error" className="error" role="alert">{error}</p>}
 
                 <div id="search-box-options" className="search-box__options" hidden={!optionsOpen}>
-                    <p>More options are coming soon.</p>
+                    <div className="search-box__field">
+                        <label htmlFor="user_agent">Visit the page as</label>
+                        <p id="user-agent-hint" className="hint">
+                            Some sites show different content to search engines or to phones. Pick who the scanner pretends to be.
+                        </p>
+                        <select id="user_agent" name="user_agent" className="search-box__input" aria-describedby="user-agent-hint" value={userAgent} onChange={(e) => setUserAgent(e.target.value)}>
+                            {USER_AGENTS.map((agent) => <option key={agent.value} value={agent.value}>{agent.label}</option>)}
+                        </select>
+                    </div>
+
+                    <fieldset className="search-box__fieldset" aria-describedby={'auth-hint' + (authError ? ' auth-error' : '')}>
+                        <legend>Password-protected site</legend>
+                        <p id="auth-hint" className="hint">
+                            Only for sites that ask for a username and password in a browser pop-up (HTTP authentication).
+                            They are sent over a secure connection, used only for this scan and deleted after 10 minutes.
+                        </p>
+
+                        <div className="search-box__field">
+                            <label htmlFor="auth_username">Username</label>
+                            <input
+                                type="text"
+                                id="auth_username"
+                                name="auth_username"
+                                className="search-box__input"
+                                autoComplete="off"
+                                spellCheck={false}
+                                maxLength={255}
+                                aria-invalid={authError && authUsername === '' ? true : undefined}
+                                value={authUsername}
+                                onChange={(e) => setAuthUsername(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="search-box__field">
+                            <label htmlFor="auth_password">Password</label>
+                            <input
+                                type="password"
+                                id="auth_password"
+                                name="auth_password"
+                                className="search-box__input"
+                                autoComplete="off"
+                                maxLength={255}
+                                aria-invalid={authError && authPassword === '' ? true : undefined}
+                                value={authPassword}
+                                onChange={(e) => setAuthPassword(e.target.value)}
+                            />
+                        </div>
+
+                        {authError && <p id="auth-error" className="error" role="alert">{authError}</p>}
+                    </fieldset>
                 </div>
             </form>
         </section>

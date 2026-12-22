@@ -6,6 +6,7 @@ import ExternalLink from '../components/ExternalLink';
 import Layout from '../components/Layout';
 import { isHttpUrl } from '../lib/axios';
 import { type ApiState, useApi } from '../lib/useApi';
+import { userAgentLabel } from '../lib/userAgents';
 import '../sass/tabs.scss'
 import '../sass/table.scss'
 
@@ -13,7 +14,7 @@ import '../sass/table.scss'
 // they come from third-party sites and must be treated as untrusted.
 
 interface ScanResponse {
-	scan: { url: string, created_at: string },
+	scan: { url: string, user_agent: string, created_at: string },
 }
 
 interface ListResponse<T> {
@@ -215,6 +216,7 @@ export default function Scan() {
 							Scan of {scan.data.scan.url}, made on{' '}
 							<time dateTime={scan.data.scan.created_at}>{new Date(scan.data.scan.created_at).toLocaleString()}</time>
 						</h1>
+						<p>Visited as: {userAgentLabel(scan.data.scan.user_agent)}</p>
 
 						<Tabs>
 							<TabList aria-label="Scan results">
