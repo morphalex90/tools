@@ -9,4 +9,12 @@
    <image:loc>https://tools.morpheus90.com/social.png</image:loc>
   </image:image>
  </url>
+ <url>
+  <loc>https://tools.morpheus90.com/about</loc>
+  <changefreq>yearly</changefreq>
+ </url>
+ <url>
+  <loc>https://tools.morpheus90.com/privacy</loc>
+  <changefreq>yearly</changefreq>
+ </url>
 </urlset>

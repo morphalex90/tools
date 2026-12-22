@@ -4,3 +4,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Scan results are user-generated snapshots of third-party pages: keep them out of search engines.
+/scan/*
+  X-Robots-Tag: noindex, nofollow

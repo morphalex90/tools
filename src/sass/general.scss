@@ -191,3 +191,14 @@ input::placeholder {
     vertical-align: middle;
     border: 1px solid colors.$text;
 }
+
+// Prose lists only: react-tabs renders its tab list as a <ul role="tablist">.
+.main__content ul:not([role='tablist']) {
+    max-width: 80ch;
+    margin: 0 0 1.5em;
+    padding-left: 1.5em;
+
+    li + li {
+        margin-top: 0.5em;
+    }
+}

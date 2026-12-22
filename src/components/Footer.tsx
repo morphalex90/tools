@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from '../lib/axios';
 import ExternalLink from './ExternalLink';
 import '../sass/footer.scss'
@@ -37,7 +38,11 @@ export default function Footer() {
     return (
         <footer className="footer">
             <div className="footer__container">
-                <p className="footer__copy">Idea and code by <ExternalLink href="https://www.pieronanni.me">Piero Nanni</ExternalLink></p>
+                <p className="footer__copy">
+                    Idea and code by <ExternalLink href="https://www.pieronanni.me">Piero Nanni</ExternalLink>
+                    <span aria-hidden="true"> · </span>
+                    <Link to="/privacy">Privacy policy</Link>
+                </p>
                 {rating !== null && (
                     <p className="footer__feedbacks" itemProp="aggregateRating" itemScope itemType="https://schema.org/AggregateRating">
                         <meta itemProp="bestRating" content="5" />

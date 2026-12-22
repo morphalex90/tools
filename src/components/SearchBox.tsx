@@ -71,6 +71,8 @@ export default function SearchBox() {
                     </button>
                 </div>
 
+                <p className="hint" role="status">{isSubmitting ? 'Scanning the page. This can take up to a minute.' : ''}</p>
+
                 {error && <p id="url-error" className="error" role="alert">{error}</p>}
 
                 <div id="search-box-options" className="search-box__options" hidden={!optionsOpen}>
@@ -88,7 +90,8 @@ export default function SearchBox() {
                         <legend>Password-protected site</legend>
                         <p id="auth-hint" className="hint">
                             Only for sites that ask for a username and password in a browser pop-up (HTTP authentication).
-                            They are sent over a secure connection, used only for this scan and deleted after 10 minutes.
+                            They are sent over a secure connection, used only to read the page and never saved.
+                            The scan results are saved, and anyone with the link to the scan can see them.
                         </p>
 
                         <div className="search-box__field">
