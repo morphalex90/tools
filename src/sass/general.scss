@@ -181,6 +181,14 @@ input::placeholder {
     &--bad {
         color: colors.$bad;
     }
+
+    &--warn {
+        color: colors.$warn;
+    }
+
+    &--info {
+        color: colors.$info;
+    }
 }
 
 .swatch {
@@ -192,8 +200,8 @@ input::placeholder {
     border: 1px solid colors.$text;
 }
 
-// Prose lists only: react-tabs renders its tab list as a <ul role="tablist">.
-.main__content ul:not([role='tablist']) {
+// Prose lists only (no class): styled lists such as the tab list or the checks list set their own spacing.
+.main__content ul:not([class]) {
     max-width: 80ch;
     margin: 0 0 1.5em;
     padding-left: 1.5em;

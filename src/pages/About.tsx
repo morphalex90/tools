@@ -1,8 +1,9 @@
 import Layout from '../components/Layout';
+import { PAGES } from '../seo';
 
 export default function About() {
 	return (
-		<Layout page="about" title="About">
+		<Layout page="about" seo={PAGES.about}>
 			<div className="main__content">
 				<h1>About</h1>
 				<p>
