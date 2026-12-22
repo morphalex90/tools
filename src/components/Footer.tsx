@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from '../lib/axios';
+import ExternalLink from './ExternalLink';
 import '../sass/footer.scss'
 
 interface AverageStar {
@@ -21,7 +22,7 @@ function fetchAverageStar(): Promise<AverageStar> {
     return averageStarRequest;
 }
 
-export default function Footer({ isLoading }: { isLoading: boolean }) {
+export default function Footer() {
     const [rating, setRating] = useState<AverageStar | null>(null);
 
     useEffect(() => {
@@ -34,20 +35,16 @@ export default function Footer({ isLoading }: { isLoading: boolean }) {
     }, []);
 
     return (
-        <>
-            <footer className="footer">
-                <div className="footer__container">
-                    <div className="footer__copy">Idea &amp; code by <a href="https://www.pieronanni.me" target="_blank" rel="noopener">Piero Nanni</a></div>
-                    <div className="footer__feedbacks">
-                        <div itemProp="aggregateRating" itemScope itemType="https://schema.org/AggregateRating">
-                            <meta itemProp="bestRating" content="5" />
-                            {rating === null && <span className="loading">*</span>}<span itemProp="ratingValue">{rating?.average}</span><span>/5 stars from</span> {rating === null && <span className="loading">*</span>}<span itemProp="reviewCount">{rating?.count}</span> feedbacks
-                        </div>
-                    </div>
-                </div>
-            </footer>
-
-            {isLoading === true && <div className="loading"></div>}
-        </>
+        <footer className="footer">
+            <div className="footer__container">
+                <p className="footer__copy">Idea and code by <ExternalLink href="https://www.pieronanni.me">Piero Nanni</ExternalLink></p>
+                {rating !== null && (
+                    <p className="footer__feedbacks" itemProp="aggregateRating" itemScope itemType="https://schema.org/AggregateRating">
+                        <meta itemProp="bestRating" content="5" />
+                        Rated <span itemProp="ratingValue">{rating.average}</span> out of 5 by <span itemProp="reviewCount">{rating.count}</span> {rating.count === 1 ? 'person' : 'people'}
+                    </p>
+                )}
+            </div>
+        </footer>
     );
 }

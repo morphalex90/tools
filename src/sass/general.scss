@@ -1,11 +1,15 @@
+@use 'colors';
+
 *,
 ::after,
 ::before {
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
 
 body {
@@ -14,30 +18,16 @@ body {
         "Droid Sans", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    // background-color: rgb(20, 24, 40);
-    // color: #fff;
-    font-size: 14px;
-
-    &.autocomplete-open {
-        overflow: hidden;
-    }
+    font-size: 1rem;
+    // WCAG 1.4.8: line spacing at least 1.5, paragraph spacing at least 1.5 times that
+    line-height: 1.5;
+    color: colors.$text;
+    background-color: #fff;
 }
 
 img {
     max-width: 100%;
     height: auto;
-}
-
-.loading {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    height: 40px;
-    width: 40px;
-    background-image: url(../img/loader.svg);
-    border-radius: 50%;
-    z-index: 999;
 }
 
 h1,
@@ -47,25 +37,106 @@ h4,
 h5,
 h6 {
     margin-top: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+// WCAG 1.4.8: lines no longer than 80 characters, never justified
+p,
+legend,
+h1,
+h2 {
+    max-width: 80ch;
+    text-align: left;
 }
 
 p {
-    margin-top: 0;
+    margin: 0 0 1.5em;
 }
 
+a {
+    color: colors.$brand;
+}
+
+// WCAG 2.4.7 / 2.4.13: always show a thick, high-contrast focus indicator
+:focus-visible {
+    outline: 3px solid colors.$focus;
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    left: 10px;
+    top: -100px;
+    z-index: 1000;
+    padding: 10px 16px;
+    background: #fff;
+    color: colors.$text;
+    font-weight: bold;
+
+    &:focus {
+        top: 10px;
+    }
+}
+
+.loading {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    height: 44px;
+    width: 44px;
+    background-image: url(../img/loader.svg);
+    border-radius: 50%;
+    z-index: 999;
+    pointer-events: none;
+
+    // WCAG 2.3.3: no animation for people who asked for less motion
+    @media (prefers-reduced-motion: reduce) {
+        background-image: none;
+        width: auto;
+        height: auto;
+        padding: 10px 16px;
+        border: 2px solid colors.$text;
+        border-radius: 4px;
+        background-color: #fff;
+
+        &::after {
+            content: 'Loading…';
+        }
+    }
+}
+
+// WCAG 2.5.5: targets at least 44 by 44 CSS pixels
 .btn {
-    background-color: #e12d0e;
-    border: 1px solid #e12d0e;
+    min-height: 44px;
+    min-width: 44px;
+    background-color: colors.$brand;
+    border: 2px solid colors.$brand;
     color: #fff;
-    padding: 4px 6px;
+    padding: 8px 16px;
     border-radius: 4px;
     cursor: pointer;
-    line-height: 19px;
+    font-size: 1rem;
+    line-height: 1.5;
 
     &:hover {
         background-color: #fff;
-        border-color: #e12d0e;
-        color: #e12d0e;
+        color: colors.$brand;
+    }
+
+    &:disabled {
+        cursor: progress;
+    }
+
+    &--secondary {
+        background-color: #fff;
+        color: colors.$brand;
+
+        &:hover {
+            background-color: colors.$brand;
+            color: #fff;
+        }
     }
 }
 
@@ -73,15 +144,50 @@ label {
     cursor: pointer;
 }
 
+input::placeholder {
+    color: colors.$muted;
+    opacity: 1;
+}
+
 .visually-hidden {
     position: absolute !important;
     overflow: hidden;
     clip: rect(1px, 1px, 1px, 1px);
+    clip-path: inset(50%);
     width: 1px;
     height: 1px;
+    white-space: nowrap;
     word-wrap: normal;
 }
 
+.hint {
+    color: colors.$muted;
+}
+
 .error {
-    color: #c0392b;
+    color: colors.$bad;
+    font-weight: bold;
+}
+
+// Check results never rely on colour alone: they always carry an icon and text too.
+.check {
+    font-weight: bold;
+    white-space: nowrap;
+
+    &--ok {
+        color: colors.$ok;
+    }
+
+    &--bad {
+        color: colors.$bad;
+    }
+}
+
+.swatch {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid colors.$text;
 }

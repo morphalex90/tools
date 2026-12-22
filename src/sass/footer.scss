@@ -1,27 +1,42 @@
+@use 'colors';
+
 .footer {
     padding: 20px 0;
-    background-color: #e12d0e;
+    background-color: colors.$brand;
     color: #fff;
     margin-top: 20px;
 
+    p {
+        margin: 0;
+    }
+
     a {
         color: #fff;
+
+        &:focus-visible {
+            outline-color: #fff;
+        }
     }
 
     &__container {
         max-width: 1400px;
         width: 95%;
         margin: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
 
         @media only screen and (min-width: 768px) {
-            display: flex;
+            flex-direction: row;
             flex-wrap: wrap;
+            align-items: center;
             gap: 20px;
         }
     }
 
     &__copy {
         width: 100%;
+        max-width: none;
         text-align: center;
 
         @media only screen and (min-width: 768px) {
@@ -32,6 +47,7 @@
 
     &__feedbacks {
         width: 100%;
+        max-width: none;
         text-align: center;
 
         @media only screen and (min-width: 768px) {

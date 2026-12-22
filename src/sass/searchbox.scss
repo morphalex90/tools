@@ -1,20 +1,41 @@
-.search-box {
-    &__options {
-        display: none;
+@use 'colors';
 
-        &.--open {
-            display: block;
-        }
+.search-box {
+    margin-bottom: 24px;
+
+    label {
+        display: block;
+        font-weight: bold;
+    }
+
+    .hint {
+        margin: 0 0 8px;
+    }
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
     &__url {
+        flex: 1 1 280px;
+        min-height: 44px;
+        border: 2px solid colors.$text;
         border-radius: 5px;
-        padding: 5px;
-        width: 100%;
-        max-width: calc(100% - 115px);
+        padding: 8px;
+        font-size: 1rem;
+
+        &[aria-invalid='true'] {
+            border-color: colors.$bad;
+        }
     }
 
-    .btn {
-        margin-left: 5px;
+    &__options {
+        margin-top: 12px;
+    }
+
+    .error {
+        margin: 8px 0 0;
     }
 }

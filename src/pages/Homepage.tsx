@@ -7,10 +7,11 @@ export default function Homepage() {
 		<Layout page="homepage">
 			<div className="main__content">
 				<h1>Tools by Piero Nanni</h1>
+				<p>
+					Check a web page for common search engine optimization (SEO) problems.
+					SEO means making a page easier for search engines like Google to find and understand.
+				</p>
 				<SearchBox />
-				<br />
-				<h2>This tool has been created in order to provide a little help when in trouble with SEO problematics</h2>
-				{/* <h3>If you have suggestions or if you want to leave a message, contact me</h3> */}
 			</div>
 			<Aside />
 		</Layout>
