@@ -1,25 +1,43 @@
-import { useEffect, useState } from 'react';
-import axios from '../lib/axios';
+import { type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 
-import Layout from "../components/Layout";
+import Layout from '../components/Layout';
+import { isHttpUrl } from '../lib/axios';
+import { type ApiState, useApi } from '../lib/useApi';
 import '../sass/tabs.scss'
 import '../sass/table.scss'
 
-interface StepLinkInterface {
+// All scanned-page values are rendered as text by React (never as HTML):
+// they come from third-party sites and must be treated as untrusted.
+
+interface ScanResponse {
+	scan: { url: string, created_at: string },
+}
+
+interface ListResponse<T> {
+	count: number,
+	response: T[],
+}
+
+interface FileResponse {
+	response: { found: boolean, status: number | null, valid?: boolean, content: string },
+}
+
+interface StepLink {
 	error_class: string,
-	internal_text: string,
-	internal_title: string,
-	href: string,
-	target: string,
 	title: string,
+	title_attribute: string,
+	href: string,
+	internal_text: string,
+	image: string,
+	target: string,
 	rel: string,
 	class: string,
 	id: string,
 }
 
-interface StepImageInterface {
+interface StepImage {
 	error_class: string,
 	error_title: string,
 	image: string,
@@ -32,347 +50,218 @@ interface StepImageInterface {
 	id: string,
 }
 
-interface StepHeadingInterface {
+interface StepHeading {
 	type: string,
 	text: string,
 	class: string,
 	id: string,
 }
 
-interface StepMetaInterface {
-	name: string,
-	content: ContentInterface,
-	type: TypeInterface,
-	property: string,
-}
-interface ContentInterface {
+interface StepMeta {
+	type: string,
+	label: string,
+	content: string,
 	color: string,
-	content: string
-}
-interface TypeInterface {
-	content: string
 }
 
-interface StepOtherInterface {
+interface StepOther {
 	type: string,
 	color: string,
 	value: string,
 }
 
-interface StepStructuredDataInterface {
+interface StepStructuredData {
 	type: string,
 	schema: string[],
 	valid: boolean,
 	value: unknown,
 }
 
+function ExternalLink({ url, children }: { url: string, children?: ReactNode }) {
+	if (!isHttpUrl(url)) {
+		return <>{children ?? url}</>;
+	}
+
+	return <a href={url} target="_blank" rel="noopener noreferrer nofollow" title="Open in a new tab">{children ?? url}</a>;
+}
+
+function StepTable<T>({ step, headers, row, rowProps }: {
+	step: ApiState<ListResponse<T>>,
+	headers: string[],
+	row: (item: T) => ReactNode,
+	rowProps?: (item: T) => { className?: string, title?: string },
+}) {
+	if (step.error) {
+		return <p className="error">{step.error}</p>;
+	}
+
+	return (
+		<table className="table">
+			<thead>
+				<tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr>
+			</thead>
+			<tbody>
+				{step.data?.response.map((item, key) => <tr key={key} {...rowProps?.(item)}>{row(item)}</tr>)}
+			</tbody>
+		</table>
+	);
+}
+
+function FileStep({ step, name }: { step: ApiState<FileResponse>, name: string }) {
+	if (step.error) {
+		return <p className="error">{step.error}</p>;
+	}
+
+	const file = step.data?.response;
+
+	if (!file) {
+		return null;
+	}
+
+	if (!file.found) {
+		return <p>{name} not found{file.status ? ` (error ${file.status})` : ''}</p>;
+	}
+
+	return (
+		<>
+			{file.valid === false && <p className="error">{name} is not valid XML</p>}
+			{file.content === '' ? <p>Empty {name}</p> : <pre>{file.content}</pre>}
+		</>
+	);
+}
+
+function count(step: ApiState<ListResponse<unknown>>): string {
+	return step.data ? ` (${step.data.count})` : '';
+}
+
 export default function Scan() {
 	const { scan_uuid } = useParams();
+	const base = '/api/v1/tools/scans/' + encodeURIComponent(scan_uuid ?? '');
 
-	const [isLoading, setIsLoading] = useState(false);
-	const [scan, setScan] = useState({ url: '', created_at: '' });
-	const [stepLinks, setStepLinks] = useState<StepLinkInterface[]>([]); const [stepLinksCount, setStepLinksCount] = useState(null);
-	const [stepImages, setStepImages] = useState<StepImageInterface[]>([]); const [stepImagesCount, setStepImagesCount] = useState(null);
-	const [stepHeadings, setStepHeadings] = useState<StepHeadingInterface[]>([]); const [stepHeadingsCount, setStepHeadingsCount] = useState(null);
-	const [stepMeta, setStepMeta] = useState<StepMetaInterface[]>([]); const [stepMetaCount, setStepMetaCount] = useState(null);
-	const [stepRobots, setStepRobots] = useState(null);
-	const [stepSitemap, setStepSitemap] = useState(null);
-	const [stepOthers, setStepOthers] = useState<StepOtherInterface[]>([]); const [stepOthersCount, setStepOthersCount] = useState(null);
-	const [stepStructuredData, setStepStructuredData] = useState<StepStructuredDataInterface[]>([]); const [stepStructuredDataCount, setStepStructuredDataCount] = useState(null);
+	const scan = useApi<ScanResponse>(base);
+	// Steps start only once the scan is known to exist.
+	const stepBase = scan.data ? base : null;
+	const step = (name: string) => (stepBase === null ? null : `${stepBase}/${name}`);
 
-	useEffect(() => {
-		const base = '/api/v1/tools/scans/' + scan_uuid;
+	const links = useApi<ListResponse<StepLink>>(step('step_links'));
+	const images = useApi<ListResponse<StepImage>>(step('step_images'));
+	const headings = useApi<ListResponse<StepHeading>>(step('step_headings'));
+	const meta = useApi<ListResponse<StepMeta>>(step('step_meta'));
+	const robots = useApi<FileResponse>(step('step_robots'));
+	const sitemap = useApi<FileResponse>(step('step_sitemap'));
+	const others = useApi<ListResponse<StepOther>>(step('step_others'));
+	const structuredData = useApi<ListResponse<StepStructuredData>>(step('step_structured_data'));
 
-		const stepLinksFunct = () => {
-			axios.get(base + '/step_links')
-				.then((response) => {
-					setStepLinks(response.data.response);
-					setStepLinksCount(response.data.count);
-				});
-		}
-
-		const stepImagesFunct = () => {
-			axios.get(base + '/step_images')
-				.then((response) => {
-					setStepImages(response.data.response);
-					setStepImagesCount(response.data.count);
-				});
-		}
-
-		const stepHeadingsFunct = () => {
-			axios.get(base + '/step_headings')
-				.then((response) => {
-					setStepHeadings(response.data.response);
-					setStepHeadingsCount(response.data.count);
-				});
-		}
-
-		const stepMetaFunct = () => {
-			axios.get(base + '/step_meta')
-				.then((response) => {
-					setStepMeta(response.data.response);
-					setStepMetaCount(response.data.count);
-				});
-		}
-
-		const stepRobotsFunct = () => {
-			axios.get(base + '/step_robots')
-				.then((response) => {
-					setStepRobots(response.data.response);
-				});
-		}
-
-		const stepSitemapFunct = () => {
-			axios.get(base + '/step_sitemap')
-				.then((response) => {
-					setStepSitemap(response.data.response);
-				});
-		}
-
-		const stepOthersFunct = () => {
-			axios.get(base + '/step_others')
-				.then((response) => {
-					setStepOthers(response.data.response);
-					setStepOthersCount(response.data.count);
-				});
-		}
-
-		const stepStructuredDataFunct = () => {
-			axios.get(base + '/step_structured_data')
-				.then((response) => {
-					setStepStructuredData(response.data.response);
-					setStepStructuredDataCount(response.data.count);
-					setIsLoading(false);
-				});
-		}
-
-		async function fetchData() {
-			setIsLoading(true);
-
-			await axios.get(base)
-				.then((response) => {
-					setScan(response.data.scan);
-
-					stepLinksFunct();
-					stepImagesFunct();
-					stepHeadingsFunct();
-					stepMetaFunct();
-					stepRobotsFunct();
-					stepSitemapFunct();
-					stepOthersFunct();
-					stepStructuredDataFunct();
-				});
-		}
-		fetchData();
-	}, [scan_uuid]);
+	const isLoading = [scan, links, images, headings, meta, robots, sitemap, others, structuredData].some((state) => state.loading);
 
 	return (
 		<Layout page="scan" isLoading={isLoading}>
 			<div className="main__content">
-				{scan ? (
+				{scan.error && <p className="error">{scan.error}</p>}
+
+				{scan.data && (
 					<>
-						<h1>Scan of {scan ? scan.url : ''} done on <time dateTime={(scan ? scan.created_at : '')}>{scan ? scan.created_at : ''}</time></h1>
+						<h1>
+							Scan of {scan.data.scan.url} done on{' '}
+							<time dateTime={scan.data.scan.created_at}>{new Date(scan.data.scan.created_at).toLocaleString()}</time>
+						</h1>
 						<br />
 
 						<Tabs>
 							<TabList>
-								<Tab>Links ({stepLinksCount})</Tab>
-								<Tab>Images ({stepImagesCount})</Tab>
-								<Tab>Headings ({stepHeadingsCount})</Tab>
-								<Tab>Meta ({stepMetaCount})</Tab>
+								<Tab>Links{count(links)}</Tab>
+								<Tab>Images{count(images)}</Tab>
+								<Tab>Headings{count(headings)}</Tab>
+								<Tab>Meta{count(meta)}</Tab>
 								<Tab>Robots</Tab>
 								<Tab>Sitemap</Tab>
-								<Tab>Others ({stepOthersCount})</Tab>
-								<Tab>Structured Data ({stepStructuredDataCount})</Tab>
+								<Tab>Others{count(others)}</Tab>
+								<Tab>Structured Data{count(structuredData)}</Tab>
 							</TabList>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Href</th>
-											<th>Internal text</th>
-											<th>Title</th>
-											<th>Target</th>
-											<th>Rel</th>
-											<th>Class</th>
-											<th>ID</th>
-										</tr>
-									</thead>
-									{stepLinks &&
-										<tbody>
-											{stepLinks.map((link, key) => {
-												return (
-													<tr key={key} className={link.error_class} title={link.title}>
-														<td style={{ wordWrap: 'break-word', maxWidth: '400px' }}><a href={link.href} target="_blank" title="Visit the page">{link.href}</a></td>
-														<td dangerouslySetInnerHTML={{ __html: link.internal_text }}></td>
-														<td>{link.internal_title}</td>
-														<td>{link.target}</td>
-														<td>{link.rel}</td>
-														<td>{link.class}</td>
-														<td>{link.id}</td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={links} headers={['Href', 'Internal text', 'Title', 'Target', 'Rel', 'Class', 'ID']} rowProps={(link) => ({ className: link.error_class, title: link.title })} row={(link) => (
+									<>
+										<td style={{ wordWrap: 'break-word', maxWidth: '400px' }}><ExternalLink url={link.href} /></td>
+										<td>
+											{link.image !== ''
+												? <ExternalLink url={link.image}>{isHttpUrl(link.image) && <img src={link.image} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ maxWidth: '200px' }} />}</ExternalLink>
+												: link.internal_text}
+										</td>
+										<td>{link.title_attribute}</td>
+										<td>{link.target}</td>
+										<td>{link.rel}</td>
+										<td>{link.class}</td>
+										<td>{link.id}</td>
+									</>
+								)} />
 							</TabPanel>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Image</th>
-											<th>Data Src</th>
-											<th>Alt</th>
-											<th>Title</th>
-											<th>Height</th>
-											<th>Width</th>
-											<th>Class</th>
-											<th>ID</th>
-										</tr>
-									</thead>
-									{stepImages &&
-										<tbody>
-											{stepImages.map((link, key) => {
-												return (
-													<tr key={key} className={link.error_class} title={link.error_title}>
-														<td style={{ maxWidth: '300px' }}><a href={link.image} target="_blank"><img src={link.image} /></a></td>
-														<td>{link.data_src}</td>
-														<td>{link.alt}</td>
-														<td>{link.title}</td>
-														<td>{link.height}</td>
-														<td>{link.width}</td>
-														<td>{link.class}</td>
-														<td>{link.id}</td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={images} headers={['Image', 'Data Src', 'Alt', 'Title', 'Height', 'Width', 'Class', 'ID']} rowProps={(image) => ({ className: image.error_class, title: image.error_title })} row={(image) => (
+									<>
+										<td style={{ maxWidth: '300px' }}>
+											<ExternalLink url={image.image}>{isHttpUrl(image.image) && <img src={image.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}</ExternalLink>
+										</td>
+										<td>{image.data_src}</td>
+										<td>{image.alt}</td>
+										<td>{image.title}</td>
+										<td>{image.height}</td>
+										<td>{image.width}</td>
+										<td>{image.class}</td>
+										<td>{image.id}</td>
+									</>
+								)} />
 							</TabPanel>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Type</th>
-											<th>Content</th>
-											<th>Class</th>
-											<th>ID</th>
-										</tr>
-									</thead>
-									{stepHeadings &&
-										<tbody>
-											{stepHeadings.map((heading, key) => {
-												return (
-													<tr key={key}>
-														<td>{heading.type}</td>
-														<td>{heading.text}</td>
-														<td>{heading.class}</td>
-														<td>{heading.id}</td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={headings} headers={['Type', 'Content', 'Class', 'ID']} row={(heading) => (
+									<>
+										<td>{heading.type}</td>
+										<td>{heading.text}</td>
+										<td>{heading.class}</td>
+										<td>{heading.id}</td>
+									</>
+								)} />
 							</TabPanel>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Type</th>
-											<th>Label</th>
-											<th>Content</th>
-											<th>ID</th>
-										</tr>
-									</thead>
-									{stepMeta &&
-										<tbody>
-											{stepMeta.map((meta, key) => {
-												return (
-													<tr key={key}>
-														<td>{meta.type ? meta.type.content : ''}</td>
-														<td>{meta.name || meta.property}</td>
-														<td><span style={{ color: (meta.content ? meta.content.color : '') }}>{meta.content ? meta.content.content : ''}</span></td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={meta} headers={['Type', 'Label', 'Content']} row={(item) => (
+									<>
+										<td>{item.type}</td>
+										<td>{item.label}</td>
+										<td><span style={{ color: item.color }}>{item.content}</span></td>
+									</>
+								)} />
 							</TabPanel>
 
 							<TabPanel>
-								<div dangerouslySetInnerHTML={{ __html: stepRobots || '' }}></div>
+								<FileStep step={robots} name="robots.txt" />
 							</TabPanel>
 
 							<TabPanel>
-								<div dangerouslySetInnerHTML={{ __html: stepSitemap || '' }}></div>
+								<FileStep step={sitemap} name="sitemap.xml" />
 							</TabPanel>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Type</th>
-											<th>Value</th>
-										</tr>
-									</thead>
-									{stepOthers &&
-										<tbody>
-											{stepOthers.map((other, key) => {
-												return (
-													<tr key={key}>
-														<td>{other.type}</td>
-														<td><span style={{ color: other.color }}>{other.value}</span></td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={others} headers={['Type', 'Value']} row={(other) => (
+									<>
+										<td>{other.type}</td>
+										<td><span style={{ color: other.color }}>{other.value}</span></td>
+									</>
+								)} />
 							</TabPanel>
 
 							<TabPanel>
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Type</th>
-											<th>Schema</th>
-											<th>Value</th>
-										</tr>
-									</thead>
-									{stepStructuredData &&
-										<tbody>
-											{stepStructuredData.map((item, key) => {
-												return (
-													<tr key={key}>
-														<td><span style={{ color: (item.valid ? 'green' : 'red') }}>{item.type}</span></td>
-														<td>{item.schema && item.schema.join(', ')}</td>
-														<td><pre>{typeof item.value === 'string' ? item.value : JSON.stringify(item.value, null, 2)}</pre></td>
-													</tr>
-												);
-											})}
-
-										</tbody>
-									}
-								</table>
+								<StepTable step={structuredData} headers={['Type', 'Schema', 'Value']} row={(item) => (
+									<>
+										<td><span style={{ color: item.valid ? 'green' : 'red' }}>{item.type}</span></td>
+										<td>{item.schema.join(', ')}</td>
+										<td><pre>{typeof item.value === 'string' ? item.value : JSON.stringify(item.value, null, 2)}</pre></td>
+									</>
+								)} />
 							</TabPanel>
 						</Tabs>
-					</>
-				) : (
-					<>
-						<div>Scan not found</div>
 					</>
 				)}
 			</div>

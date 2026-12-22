@@ -1,30 +1,24 @@
-// import { Link } from "react-router-dom";
-import { type ChangeEvent, type FormEvent, type MouseEvent, useState } from 'react';
-import axios from '../lib/axios';
+import { type ChangeEvent, type FormEvent, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios, { errorMessage } from '../lib/axios';
 import '../sass/searchbox.scss'
 
 export default function SearchBox() {
-    const [inputs, setInputs] = useState({ url: '' });
+    const navigate = useNavigate();
+    const [url, setUrl] = useState('');
     const [optionsToggle, setOptionsToggle] = useState(false);
-
-    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setInputs(values => ({ ...values, [e.target.name]: e.target.value }))
-    }
-
-    const handleOptionsToggle = (e: MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault()
-        setOptionsToggle(!optionsToggle)
-    }
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const sendData = (e: FormEvent) => {
         e.preventDefault();
-        // console.log(inputs);
+        setError(null);
+        setIsSubmitting(true);
 
-        axios.post('/api/v1/tools/scans', inputs)
-            .then((response) => {
-                // console.log(response.data);
-                window.location.href = '/scan/' + response.data.uuid
-            });
+        axios.post<{ uuid: string }>('/api/v1/tools/scans', { url })
+            .then((response) => navigate('/scan/' + response.data.uuid))
+            .catch((err: unknown) => setError(errorMessage(err)))
+            .finally(() => setIsSubmitting(false));
     }
 
     return (
@@ -32,20 +26,15 @@ export default function SearchBox() {
             <div className="search-box__container">
                 <form className="inspect" onSubmit={sendData}>
                     <label htmlFor="url" className="visually-hidden">Url</label>
-                    <input type="url" name="url" id="url" className="search-box__url" required value={inputs.url} onChange={handleChange} maxLength={255} />
-                    <button type="submit" className="btn">Scan</button>
-                    <button type="button" className="btn" onClick={handleOptionsToggle}>Options</button>
+                    <input type="url" name="url" id="url" className="search-box__url" required pattern="https://.*" title="Only https:// URLs can be scanned" placeholder="https://" value={url} onChange={(e: ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)} maxLength={255} />
+                    <button type="submit" className="btn" disabled={isSubmitting}>{isSubmitting ? 'Scanning…' : 'Scan'}</button>
+                    <button type="button" className="btn" onClick={() => setOptionsToggle(!optionsToggle)}>Options</button>
+
+                    {error && <p className="error" role="alert">{error}</p>}
 
                     <div className={'search-box__options' + (optionsToggle === false ? '' : ' --open')}>
                         <br />
                         <div>Work in Progress!</div>
-                        {/* <h4>HTTP Authentication</h4>
-                        <p>In case the site is password protected</p>
-                        <label htmlFor="auth_username">Username </label>
-                        <input type="text" name="auth_username" id="auth_username" className="inspect__username" onChange={handleChange} />
-                        <br />
-                        <label htmlFor="auth_password">Password </label>
-                        <input type="text" name="auth_password" id="auth_password" className="inspect_password" onChange={handleChange} /> */}
                     </div>
                 </form>
             </div>

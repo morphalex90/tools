@@ -1,30 +1,27 @@
-import { type ChangeEvent, useState } from 'react';
-import axios from '../lib/axios';
+import { type FormEvent, useState } from 'react';
+import axios, { errorMessage } from '../lib/axios';
 import '../sass/aside.scss'
 
+const OPTIONS = [
+    { vote: 1, label: '1 star (crappy)' },
+    { vote: 2, label: '2 star (indecent)' },
+    { vote: 3, label: '3 star (medium)' },
+    { vote: 4, label: '4 star (not bad)' },
+    { vote: 5, label: '5 star (superbe)' },
+];
+
 export default function Aside() {
-    const [inputs, setInputs] = useState({});
-    const [response, setResponse] = useState(null);
+    const [vote, setVote] = useState<number | null>(null);
+    const [response, setResponse] = useState<string | null>(null);
 
-    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setInputs(values => ({ ...values, [e.target.name]: e.target.value }))
-    }
-
-    const feedbackSubmit = (e: React.FormEvent) => {
+    const feedbackSubmit = (e: FormEvent) => {
         e.preventDefault();
         setResponse(null);
 
         axios
-            .post('/api/v1/tools/star', inputs)
-            .then((response) => {
-                if (response.status === 200) {
-                    setResponse(response.data.message);
-                }
-                // this.setState({ isLoading: false });
-            })
-            .catch((error) => {
-                setResponse(error.response.data.message);
-            });
+            .post<{ message: string }>('/api/v1/tools/star', { vote })
+            .then((res) => setResponse(res.data.message))
+            .catch((error: unknown) => setResponse(errorMessage(error)));
     }
 
     return (
@@ -32,13 +29,15 @@ export default function Aside() {
             <div className="aside__container">
                 <p>Do you find this tool useful? Let me know what do you think</p>
                 <form className="feedback" onSubmit={feedbackSubmit}>
-                    <div className="radio"><label><input type="radio" name="vote" value="1" onChange={handleChange} required /> 1 star (crappy)</label></div>
-                    <div className="radio"><label><input type="radio" name="vote" value="2" onChange={handleChange} /> 2 star (indecent)</label></div>
-                    <div className="radio"><label><input type="radio" name="vote" value="3" onChange={handleChange} /> 3 star (medium)</label></div>
-                    <div className="radio"><label><input type="radio" name="vote" value="4" onChange={handleChange} /> 4 star (not bad)</label></div>
-                    <div className="radio"><label><input type="radio" name="vote" value="5" onChange={handleChange} /> 5 star (superbe)</label></div>
+                    {OPTIONS.map((option) => (
+                        <div className="radio" key={option.vote}>
+                            <label>
+                                <input type="radio" name="vote" value={option.vote} onChange={() => setVote(option.vote)} required /> {option.label}
+                            </label>
+                        </div>
+                    ))}
                     <button type="submit" className="btn">Submit</button>
-                    <div className="feedback__response">{response}</div>
+                    <div className="feedback__response" role="status">{response}</div>
                 </form>
             </div>
         </aside>
