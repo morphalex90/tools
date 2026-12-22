@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import axios from '../lib/axios';
 import ExternalLink from './ExternalLink';
+import { WEB_APPLICATION_ID } from '../seo';
 import '../sass/footer.scss'
 
 interface AverageStar {
@@ -25,6 +26,7 @@ function fetchAverageStar(): Promise<AverageStar> {
 
 export default function Footer() {
     const [rating, setRating] = useState<AverageStar | null>(null);
+    const { pathname } = useLocation();
 
     useEffect(() => {
         let active = true;
@@ -43,11 +45,27 @@ export default function Footer() {
                     <span aria-hidden="true"> · </span>
                     <Link to="/privacy">Privacy policy</Link>
                 </p>
-                {rating !== null && (
-                    <p className="footer__feedbacks" itemProp="aggregateRating" itemScope itemType="https://schema.org/AggregateRating">
-                        <meta itemProp="bestRating" content="5" />
-                        Rated <span itemProp="ratingValue">{rating.average}</span> out of 5 by <span itemProp="reviewCount">{rating.count}</span> {rating.count === 1 ? 'person' : 'people'}
+                {rating !== null && rating.count > 0 && (
+                    <p className="footer__feedbacks">
+                        Rated {rating.average} out of 5 by {rating.count} {rating.count === 1 ? 'person' : 'people'}
                     </p>
+                )}
+                {/* Adds the live rating to the WebApplication described in the home page <head> (same @id). */}
+                {pathname === '/' && rating !== null && rating.count > 0 && (
+                    <script type="application/ld+json">
+                        {JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@type': 'WebApplication',
+                            '@id': WEB_APPLICATION_ID,
+                            aggregateRating: {
+                                '@type': 'AggregateRating',
+                                ratingValue: rating.average,
+                                ratingCount: rating.count,
+                                bestRating: 5,
+                                worstRating: 1,
+                            },
+                        })}
+                    </script>
                 )}
             </div>
         </footer>

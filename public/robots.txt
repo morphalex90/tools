@@ -1,2 +1,4 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://tools.morpheus90.com/sitemap.xml

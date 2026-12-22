@@ -1,0 +1,83 @@
+@use 'colors';
+
+.scan {
+    &__summary {
+        font-size: 1.125rem;
+        font-weight: bold;
+    }
+
+    &__checks {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 24px;
+        max-width: 100ch;
+
+        li {
+            display: flex;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #767676;
+        }
+    }
+
+    &__area {
+        flex: 0 0 9em;
+        font-weight: bold;
+    }
+
+    &__facts {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 16px;
+        margin: 0 0 24px;
+
+        dt {
+            font-weight: bold;
+        }
+
+        dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        @media only screen and (max-width: 575px) {
+            grid-template-columns: 1fr;
+
+            dd {
+                margin-bottom: 8px;
+            }
+        }
+    }
+
+    &__preview {
+        max-width: 500px;
+        border: 2px solid colors.$text;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 24px;
+        background-color: colors.$panel;
+
+        img {
+            display: block;
+            width: 100%;
+        }
+
+        div {
+            padding: 12px;
+        }
+
+        p {
+            margin: 0 0 4px;
+        }
+    }
+
+    &__preview-site {
+        text-transform: uppercase;
+        font-size: 0.875rem;
+    }
+
+    &__score {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+}

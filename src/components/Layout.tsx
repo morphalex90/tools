@@ -1,27 +1,27 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import Header from './Header';
 import Footer from './Footer';
+import { applyHead } from '../lib/head';
+import { type PageSeo } from '../seo';
 import '../sass/layout.scss'
-
-const SITE_NAME = 'Tools by Piero Nanni';
 
 // The first page load starts at the top of the document; later in-app navigations move
 // focus to the main content so keyboard and screen reader users land on the new page.
 let hasRenderedOnce = false;
 
-export default function Layout({ page, title, status, children, isLoading }: {
+export default function Layout({ page, seo, status, children, isLoading }: {
     page: string,
-    title?: string,
+    seo: PageSeo,
     status?: string,
     children: ReactNode,
     isLoading?: boolean,
 }) {
     const mainRef = useRef<HTMLElement>(null);
 
-    // WCAG 2.4.2: every page has its own descriptive title.
+    // WCAG 2.4.2: every page has its own descriptive title; description and canonical follow it.
     useEffect(() => {
-        document.title = title ? `${title} - ${SITE_NAME}` : SITE_NAME;
-    }, [title]);
+        applyHead(seo);
+    }, [seo]);
 
     useEffect(() => {
         if (hasRenderedOnce) {

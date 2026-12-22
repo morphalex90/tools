@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 import ExternalLink from '../components/ExternalLink';
 import Layout from '../components/Layout';
+import { PAGES } from '../seo';
 
 const LAST_UPDATED = '2026-12-22';
+const LAST_UPDATED_TEXT = '22 December 2026';
 const CONTACT_URL = 'https://www.pieronanni.me/contact';
 
 export default function Privacy() {
 	return (
-		<Layout page="privacy" title="Privacy policy">
+		<Layout page="privacy" seo={PAGES.privacy}>
 			<div className="main__content">
 				<h1>Privacy policy</h1>
 				<p>
-					Last updated: <time dateTime={LAST_UPDATED}>{new Date(LAST_UPDATED).toLocaleDateString(undefined, { dateStyle: 'long' })}</time>
+					Last updated: <time dateTime={LAST_UPDATED}>{LAST_UPDATED_TEXT}</time>
 				</p>
 				<p>
 					This page explains what information Tools by Piero Nanni saves when you use it, why, and for how long.
@@ -48,6 +50,12 @@ export default function Privacy() {
 					to read the page. They are never saved.
 				</p>
 
+				<h3>When you run a speed test</h3>
+				<p>
+					The speed test is run by Google PageSpeed Insights. When you start it, the address of the scanned page is sent
+					to Google, and the result is saved with the scan. Nothing about you is sent to Google by this tool.
+				</p>
+
 				<h3>When you rate the tool</h3>
 				<ul>
 					<li>The number of stars you chose.</li>
@@ -58,9 +66,9 @@ export default function Privacy() {
 				<h3>To protect the service</h3>
 				<p>
 					To stop people from overloading the tool, we count how many requests come from each IP address.
-					These counters are kept for at most 24 hours. The companies that host this website and its server
-					(including Cloudflare, which protects the server) may also keep standard technical logs, such as IP
-					addresses and the pages requested, for a short time and under their own privacy policies.
+					These counters are kept for at most 24 hours. The companies that host this website (Netlify) and protect
+					its server (Cloudflare) may also keep standard technical logs, such as IP addresses and the pages requested,
+					for a short time and under their own privacy policies.
 				</p>
 
 				<h3>What we do not do</h3>
@@ -68,7 +76,7 @@ export default function Privacy() {
 					<li>We do not use cookies or similar tracking technology.</li>
 					<li>We do not use analytics or advertising tools.</li>
 					<li>We do not ask for your name or email address.</li>
-					<li>We do not sell your information or share it with anyone, except the hosting companies mentioned above.</li>
+					<li>We do not sell your information or share it with anyone, except Netlify, Cloudflare and, for speed tests, Google, as described above.</li>
 				</ul>
 
 				<h2>Why we save it</h2>

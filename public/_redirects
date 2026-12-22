@@ -1,1 +1,5 @@
-/*  /index.html  200
+# Public pages (/, /about, /privacy) are prerendered files and are served directly.
+# Scan pages are rendered in the browser from the app shell.
+/scan/*  /app.html  200
+# Anything else is a real 404 (not a "soft 404" with status 200).
+/*       /404.html  404
