@@ -2,10 +2,17 @@ import Layout from '../components/Layout';
 
 export default function About() {
 	return (
-		<Layout page="about">
+		<Layout page="about" title="About">
 			<div className="main__content">
 				<h1>About</h1>
-				<h2>This tool has been created in order to provide a little help when in trouble with SEO problematics</h2>
+				<p>
+					This tool helps you find and fix common search engine optimization (SEO) problems on a web page.
+					SEO means making a page easier for search engines like Google to find and understand.
+				</p>
+				<p>
+					Enter the address of a page. The tool reads the page and lists its links, images, headings,
+					meta tags, robots.txt file, sitemap and structured data, and points out common mistakes.
+				</p>
 			</div>
 		</Layout>
 	);

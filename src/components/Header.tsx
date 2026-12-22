@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ExternalLink from './ExternalLink';
 import '../sass/header.scss'
 
 export default function Header() {
@@ -9,12 +10,13 @@ export default function Header() {
                     <Link to="/">Tools by Piero Nanni</Link>
                 </div>
 
-                <div className="header__menu">
+                <nav className="header__menu" aria-label="Main">
                     <ul>
+                        <li><Link to="/">Home</Link></li>
                         <li><Link to="/about">About</Link></li>
-                        <li><a href="https://www.pieronanni.me/contact" target="_blank" rel="no-referer">Contact</a></li>
+                        <li><ExternalLink href="https://www.pieronanni.me/contact">Contact</ExternalLink></li>
                     </ul>
-                </div>
+                </nav>
             </div>
         </header>
     );

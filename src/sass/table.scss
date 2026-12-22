@@ -1,7 +1,31 @@
+// Data tables may scroll sideways (WCAG 1.4.10 exception); the region is keyboard focusable.
+.table-scroll {
+    overflow-x: auto;
+    margin-bottom: 24px;
+}
+
 .table {
     width: 100%;
+    border-collapse: collapse;
 
-    th {
+    caption {
         text-align: left;
+    }
+
+    th,
+    td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #767676;
+        vertical-align: top;
+        text-align: left;
+    }
+
+    td {
+        overflow-wrap: anywhere;
+    }
+
+    pre {
+        margin: 0;
+        white-space: pre-wrap;
     }
 }

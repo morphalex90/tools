@@ -1,0 +1,7 @@
+// WCAG 2.2 AAA: normal text needs 7:1 contrast. Ratios below are against #fff.
+$brand: #a01f0a;   // 7.79:1 (the original #e12d0e is only 4.58:1)
+$text: #000;       // 21:1
+$muted: #555;      // 7.46:1
+$ok: #1b5e20;      // 7.87:1
+$bad: #9b1c1c;     // 8.15:1
+$focus: #000;
